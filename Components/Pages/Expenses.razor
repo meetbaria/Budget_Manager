@@ -1,0 +1,94 @@
+@page "/manage"
+@rendermode InteractiveServer
+@using WebBudgetApp.Models
+@inject BudgetManager myBudget
+
+<PageTitle>Manage Expenses</PageTitle>
+
+<div style="padding: 20px; max-width: 700px;">
+    
+    <h2>Manage Transactions</h2>
+    
+    <div style="background: #e9ecef; padding: 15px; border-radius: 5px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+        <span>Update Monthly Budget Limit: $</span>
+        <input @bind="newBudgetLimit" type="number" style="padding: 5px; width: 100px;" />
+        <button @onclick="ChangeBudget" style="padding: 5px 10px; background-color: #28a745; color: white; border: none; border-radius: 3px;">Save</button>
+    </div>
+
+    <div style="background: #f8f9fa; padding: 20px; border: 1px solid #dee2e6; border-radius: 5px;">
+        <h4>Add New Expense</h4>
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <input @bind="newDescription" placeholder="Description" style="flex: 2; padding: 8px;" />
+            <input @bind="newAmount" type="number" placeholder="Amount" style="flex: 1; padding: 8px;" />
+            <select @bind="newCategory" style="flex: 1; padding: 8px;">
+                <option value="Food">Food</option>
+                <option value="Transport">Transport</option>
+                <option value="Bills">Bills</option>
+                <option value="Entertainment">Fun</option>
+                <option value="Other">Other</option>
+            </select>
+            <button @onclick="SaveExpense" style="padding: 8px 16px; background-color: #007bff; color: white; border: none;">Add</button>
+        </div>
+        <span style="color: red; font-size: 0.9em;">@errorMessage</span>
+    </div>
+
+    <hr style="margin: 30px 0;" />
+
+    <h4>Expense History</h4>
+    <ul style="list-style-type: none; padding: 0;">
+        @foreach (var expense in myBudget.Expenses.OrderByDescending(e => e.Date))
+        {
+            <li style="padding: 15px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <strong>@expense.Description</strong> 
+                    <span style="color: gray; font-size: 0.9em; margin-left: 10px;">[@expense.Category]</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <span style="font-size: 1.1em; font-weight: bold;">$@expense.Amount.ToString("F2")</span>
+                    <button @onclick="() => Remove(expense.Id)" style="padding: 5px 10px; background-color: #dc3545; color: white; border: none; border-radius: 4px;">X</button>
+                </div>
+            </li>
+        }
+    </ul>
+</div>
+
+@code {
+    private string newDescription = "";
+    private decimal? newAmount; 
+    private string newCategory = "Food"; 
+    private string errorMessage = "";
+    private decimal newBudgetLimit;
+
+    protected override void OnInitialized()
+    {
+        // Set the input box to the current budget when the page loads
+        newBudgetLimit = myBudget.MonthlyBudget;
+    }
+
+    private void ChangeBudget()
+    {
+        if (newBudgetLimit > 0)
+        {
+            myBudget.UpdateMonthlyBudget(newBudgetLimit);
+        }
+    }
+
+    private void SaveExpense()
+    {
+        if (string.IsNullOrWhiteSpace(newDescription) || newAmount == null || newAmount <= 0)
+        {
+            errorMessage = "Invalid input.";
+            return; 
+        }
+
+        myBudget.AddExpense(newDescription, newAmount.Value, newCategory);
+        newDescription = "";
+        newAmount = null;
+        errorMessage = "";
+    }
+
+    private void Remove(Guid id)
+    {
+        myBudget.DeleteExpense(id);
+    }
+}

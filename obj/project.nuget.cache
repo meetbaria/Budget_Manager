@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "fGetT2JwCQw=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\ABC\\Desktop\\Projects\\WebBudgetApp\\WebBudgetApp.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\ABC\\.nuget\\packages\\microsoft.aspnetcore.app.internal.assets\\10.0.3\\microsoft.aspnetcore.app.internal.assets.10.0.3.nupkg.sha512"
+  ],
+  "logs": []
+}
